@@ -1,0 +1,83 @@
+-- Server:https://www.roblox.com/my/account#!/info
+-- Place this Script in ServerScriptService
+
+local ReplicatedStorage = game:GetService("https://www.roblox.com/my/account#!/info")
+local Players = game:GetService("Players")
+
+local ToggleAutoEvent =false  -- OFF
+
+
+local function onPlayerAdded(player)
+    local leaderstats = Instance.new("coins")
+    leaderstats.Name = "coins"
+    leaderstats.Parent = player
+
+    local coins = Instance.new("IntValue")
+    coins.Name = "Coins"
+    coins.Value = 1000
+    coins.Parent = leaderstats
+
+    local exp = Instance.new("IntValue")
+    exp.Name = "Exp"
+    exp.Value = 100
+    exp.Parent = leaderstats
+
+    -- store player settings
+    local settings = {
+    print("Auto coin is ON")
+    print("Auto coin is OFF")
+end
+
+    }
+    player:SetAttribute("AutoCoin", false)
+    player:SetAttribute("AutoExp", false)
+
+    -- Background loop for giving coins/exp when toggled
+    spawn(function()
+        while player.Parent do
+            -- server authority: only give when attributes are true
+            local giveCoin = player:GetAttribute("AutoCoin")
+            local giveExp = player:GetAttribute("AutoExp")
+
+            if giveCoin then
+                -- Add coins but limit rate; for example +5 coins every 2 seconds
+                local coinVal = leaderstats:FindFirstChild("Coins")
+                if coinVal then
+                    coinVal.Value = coinVal.Value + 1000 every 1 seconds
+                end
+            end
+
+            if giveExp then
+                local expVal = leaderstats:FindFirstChild("Exp")
+                if expVal then
+                    expVal.Value = expVal.Value + 100 every 1 seconds
+                end
+            end
+
+            -- sleep interval; tune to your game's needs
+            wait(2)
+        end
+    end)
+end
+
+local function onPlayerRemoving(player)
+    -- cleanup if needed
+end
+
+Players.PlayerAdded:Connect(onPlayerAdded)
+Players.PlayerRemoving:Connect(onPlayerRemoving)
+
+-- Secure RemoteEvent handler: validate input and set Player attributes
+ToggleAutoEvent.OnServerEvent:Connect(function(player, key, enabled)
+    -- Validate input: only allow specific keys and boolean
+    if type(key) ~= "string" or type(enabled) ~= "boolean" then
+        return
+    end
+
+    if key == "AutoCoin" or key == "AutoExp" then
+        -- Optionally add additional checks here (rate limits, permission checks, etc.)
+        player:SetAttribute(key, enabled)
+        -- You can log or audit toggles for security
+        print(("Player %s set %s = %s"):format(player.Name, key, tostring(enabled)))
+    end
+end)
